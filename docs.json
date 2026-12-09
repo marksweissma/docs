@@ -110,6 +110,7 @@
               "reference/mcp/merge-requests",
               "reference/mcp/changesets",
               "reference/mcp/members",
+              "reference/mcp/connections",
               "reference/mcp/upload-url"
             ]
           }
