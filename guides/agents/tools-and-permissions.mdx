@@ -1,6 +1,6 @@
 ---
 title: Tools, Connections, and Permissions
-description: The agent's Moxn identity, connected GitHub, Linear, and Notion accounts, and what the agent can touch
+description: The agent's Moxn identity, connected tools, permissions modes, and what the agent can touch
 ---
 
 An agent acts as itself. It has its own Moxn identity, its own grants to external tools, and its own sandbox. The person who mentions it in Slack lends it a request, not their access. This keeps what the agent can do explicit, reviewable, and independent of who happens to be chatting.
@@ -10,8 +10,10 @@ An agent acts as itself. It has its own Moxn identity, its own grants to externa
 | Resource | Governed by |
 |---|---|
 | Moxn content | The agent identity's filesystem, document, and section permissions |
-| GitHub, Linear, Notion | The accounts, resources, and write operations bound on the agent page |
-| Git in the sandbox | The native Git access granted on a GitHub binding |
+| GitHub, Linear, Notion | The connections attached on the agent's **Access** tab, their access level, and the agent's permissions mode |
+| Custom MCP servers | The servers attached on the **Access** tab, their access level, and the tools reviewed in **Settings > Connections** |
+| Git in the sandbox | The access level on the GitHub attachment and the push limit of the permissions mode |
+| The web | The **Internet access** setting in the agent's **Permissions** |
 | Your model provider | The model connection. The agent uses it through Moxn and never sees the key. |
 | Files | Its session's isolated sandbox |
 
@@ -26,30 +28,60 @@ Bot identities follow the same permission model as people. Manage them under **S
 
 ### Moxn identity credential
 
-The agent page's Access section shows the managed credential the agent uses to reach Moxn. Moxn creates and stores it for you. Replace it only if it is lost or compromised. Replacing it revokes the old credential and keeps the identity's permissions as they are.
+The agent page's **Access** tab shows the managed credential the agent uses to reach Moxn. Moxn creates and stores it for you. Replace it only if it is lost or compromised. Replacing it revokes the old credential and keeps the identity's permissions as they are.
 
 ## Connecting tools
 
-Tool access is set up in two places: the account connection, then the agent's binding.
+Tool access is set up in two places: the account connection, then the agent's attachment.
 
-1. **Connect the account.** Under **Settings > Connections > Tools**, connect a GitHub, Linear, or Notion account.
-2. **Bind it to the agent.** On the agent page, open **Tools** (under the agent's **Access** tab) and bind the account.
-3. **Choose resources.** Select exactly which repositories, teams, or pages the agent may use.
-4. **Choose write operations.** Allow only the writes the agent needs.
+1. **Connect the account.** Under **Settings > Connections**, use **Connect** in the **Tools** section to connect a GitHub, Linear, or Notion account.
+2. **Attach it to the agent.** On the agent page, open the **Access** tab. In **Connectors**, tick the connection.
+3. **Choose access.** Ticking a connection picks the higher level for that tool; pick **Read only** if the agent should only read. For GitHub, tick exactly which repositories the agent may use.
+4. **Save.** Click **Save connectors**.
+
+The agent acts as the connected app, never as you: GitHub changes come from the Moxn GitHub App bot, and Linear and Notion changes come from **Moxn Agents**. For the full walkthrough with screenshots, see [Connect GitHub, Linear, and Notion](/guides/agents/connect-tools).
+
+An agent can also use the tools of an MCP server you run or subscribe to. You add the server under **Settings > Connections**, review its tools, and attach it in the same **Connectors** section. See [Connect your own MCP server](/guides/agents/custom-mcp-servers).
+
+### Permissions modes
+
+The **Permissions** section of the **Access** tab sets how much the agent does without asking. Owners and admins change it and click **Save permissions**.
+
+| Mode | What the agent does without asking |
+|---|---|
+| **Just run it** | Everything its access allows: commands, git pushes to any branch, merges, and writes in connected tools. |
+| **Ask before writes** | Commands in its own workspace, and git pushes to branches starting with `moxn/`. Writes to connected tools, merges, and changes to agent settings post an approval card in the thread first. It cannot push to other branches. |
+| **Custom** | The same as **Ask before writes**, plus your choices in the **Tool approvals** table and the **Limit pushes to branches starting with moxn/** switch. |
+
+New agents start in **Just run it**, with **Internet access** set to **Full**. In that mode anyone in the agent's channel can ask it to push, merge, or edit in your connected tools, so protect important branches with GitHub's branch protection. For the approval card and its buttons, see [Approve a write](/guides/agents/connect-tools#approve-a-write).
+
+### Tool approvals
+
+In **Custom**, the **Tool approvals** table sets, per tool, what the agent does on its own in its channels:
+
+| Setting | What happens |
+|---|---|
+| **Allow** | The call runs. |
+| **Ask** | The agent posts an approval card in the Slack thread, and the call runs only after someone in the channel approves it. |
+| **Deny** | The call is refused. |
+
+A row left at its default follows **Ask before writes**: reads run, and writes to connected tools ask. A tool's row applies to all of its actions except one with its own `tool:action` row. A custom MCP server's tools can be made stricter (**Ask** or **Deny**) but never set to **Allow**. The table applies only in **Custom**; in the other modes your choices are kept for when you switch back.
 
 ### GitHub and native Git
 
-A GitHub binding can also grant native Git access for work inside the agent's sandbox:
+A GitHub attachment also gives the agent Git access to the selected repositories inside its sandbox, matching the access level:
 
-| Git access | Lets the agent |
+| GitHub access | Lets the agent |
 |---|---|
-| Read | Clone and read the selected repositories in its sandbox |
-| Read & write | Also push changes back to the selected repositories |
+| **Read only** | Clone and read the selected repositories in its sandbox. It never pushes. |
+| **Can open PRs** | Also push, to the branches its permissions mode allows: any branch in **Just run it**, branches starting with `moxn/` in **Ask before writes**, and in **Custom**, `moxn/` branches unless you turn the limit off. |
 
-### Tool writes to review review
+The agent can never push to a repository you did not select.
 
-Sometimes a write to an external tool ends with an unknown outcome, for example when the network fails mid-request. Moxn lists those writes under **Connector writes** on the agent page so you can check the result in the tool itself. Refreshing the list only re-checks status. It never repeats a write.
+### Reviewing tool writes
+
+Sometimes a write to an external tool ends with an unknown outcome, for example when the agent stops mid-request. When the write went through an approval card, the card says so: "Approved by @name, but the agent stopped while running it". Check the result in the tool itself before asking the agent to try again. See [Reviewing tool writes](/guides/agents/connect-tools#reviewing-tool-writes).
 
 <Note>
-Each agent's grants are its own. Two agents that share a GitHub account connection can still have different repositories and write operations bound. Subagents use their parent's identity and grants, so they cannot exceed them.
+Each agent's attachments are its own. Two agents that share a GitHub connection can still have different repositories and access levels. Subagents use their parent's identity and attachments, so they cannot exceed them.
 </Note>
