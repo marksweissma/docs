@@ -283,6 +283,10 @@ A connection breaks when the tool stops accepting it: the app was uninstalled, a
 | "The vendor stopped accepting this grant." | The tool no longer accepts the connection's credentials. |
 | "The app was uninstalled at the vendor." | The Moxn app was uninstalled from the account. |
 
+<Frame>
+  <img src="/images/agents/connections-broken.png" alt="The Tools list in Settings, Connections. A Linear connection shows a Broken badge, the message Access was removed at the vendor., and Reconnect and Revoke buttons. A GitHub connection above it is working and has only a Revoke button. Names are blurred." />
+</Frame>
+
 <Steps>
   <Step title="Reconnect">
     On the broken connection, click **Reconnect** and approve the app again in the tool. Use the same account you connected before.
@@ -306,6 +310,10 @@ context connections revoke <connectionId>
 
 - **`list`** shows each connection's id and whether it is active or broken. It also lists your workspace's [custom MCP servers](/guides/agents/custom-mcp-servers).
 - **`reconnect`** changes nothing by itself. It prints a link to **Settings > Connections** with that connection picked out. Open it signed in to Moxn, click **Reconnect**, and sign in to the tool with the same account. Signing in to GitHub, Linear, or Notion needs a browser, so it can't finish in the terminal.
+
+  <Frame>
+    <img src="/images/agents/connections-reconnect-link.png" alt="A GitHub connection in Settings, Connections, outlined because the page was opened from a reconnect link. It reads To reconnect, click Reconnect and sign in to GitHub with the same account., with the Reconnect button highlighted next to Revoke. Names are blurred." />
+  </Frame>
 - **`revoke`** (or its alias, `remove`) does what **Revoke** does in the web app: Moxn erases the stored grant and every agent using the connection loses that tool. This cannot be undone.
 
 Moxn's [MCP server](/reference/mcp/index) has the same actions in its `connections` tool (`reconnect` and `remove`), so an assistant connected as you can do this for you.
