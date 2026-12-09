@@ -294,6 +294,24 @@ A connection breaks when the tool stops accepting it: the app was uninstalled, a
 
 To remove a connection for good, click **Revoke** and confirm. Every agent using it loses access to that tool at its next configuration update, after any running replies finish. Moxn erases the stored grant, and this cannot be undone. To use the tool again, connect it from scratch.
 
+## From the CLI or MCP
+
+You can also reconnect and revoke a connection from the [context CLI](/guides/context-cli), version 0.31.1 or later. Connecting an account for the first time still happens in the web app.
+
+```bash
+context connections list
+context connections reconnect <connectionId>
+context connections revoke <connectionId>
+```
+
+- **`list`** shows each connection's id and whether it is active or broken.
+- **`reconnect`** changes nothing by itself. It prints a link to **Settings > Connections** with that connection picked out. Open it signed in to Moxn, click **Reconnect**, and sign in to the tool with the same account. Signing in to GitHub, Linear, or Notion needs a browser, so it can't finish in the terminal.
+- **`revoke`** does what **Revoke** does in the web app: Moxn erases the stored grant and every agent using the connection loses that tool. This cannot be undone.
+
+Moxn's [MCP server](/reference/mcp/index) has the same actions in its `connections` tool (`reconnect` and `remove`), so an assistant connected as you can do this for you.
+
+The same people can do this as in the web app: owners, admins, and editors. A bot's key can't, and neither can an agent's own key.
+
 ## Current limits
 
 These limits apply today and may change.
