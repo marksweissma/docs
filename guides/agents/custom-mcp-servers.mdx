@@ -1,0 +1,181 @@
+---
+title: Connect your own MCP server
+description: Add a custom MCP server, choose which of its tools agents may use, attach it to an agent, and approve what it writes
+---
+
+Besides GitHub, Linear, and Notion, a Moxn agent can use the tools of any MCP server you run or subscribe to. You add the server to your Moxn workspace once, decide which of its tools agents may use and how much each one may do, then attach it to the agents that should use it.
+
+This page walks through the whole path in the web app, then shows the same steps from the `context` CLI and from Moxn's MCP server. It assumes you already have an agent running in a Slack channel; if not, start with [Set up an agent](/guides/agents/setup).
+
+## How it works
+
+<Steps>
+  <Step title="Add the server">
+    In Moxn, go to **Settings > Connections** and click **Add MCP server** in the **Custom MCP servers** section. Enter its address, a name, and its credential, or send a link to someone who has the credential.
+  </Step>
+  <Step title="Let Moxn check it">
+    Moxn connects to the server with the credential and lists its tools. This takes a few seconds, and up to about 3 minutes.
+  </Step>
+  <Step title="Review its tools">
+    Every tool starts off. You turn on the ones agents may use and give each a class: **Read**, **Write**, or **Destructive**.
+  </Step>
+  <Step title="Attach it to an agent">
+    On the agent's page, tick the server under **Custom MCP servers**, choose **Read only** or **Read and write**, and save.
+  </Step>
+  <Step title="Use it from Slack">
+    Mention the agent and ask. Read tools run straight away. Write and Destructive tools post an **Approval needed** card in the thread.
+  </Step>
+</Steps>
+
+## Who can do what
+
+| | Owners and admins | Editors | Viewers |
+|---|---|---|---|
+| See the servers and their state | Yes | Yes | No |
+| Add, check, reconnect, review tools, show the address, remove | Yes | No | No |
+| Attach a server to an agent, change its access, detach it | Yes | Yes | No |
+
+Bot members get the same rights as people with the same role. An agent can never manage connections with its own credential, even when its bot is an admin.
+
+## Add a server
+
+Go to **Settings > Connections**, find **Custom MCP servers**, and click **Add MCP server**.
+
+- **Server address.** The server's `https` address, reachable from the internet, for example `https://mcp.example.com/mcp`.
+- **Name.** 2 to 24 characters: lowercase letters, digits, and hyphens. Agents see the server's tools as `<name>__<tool>`. The name cannot be changed, and it cannot be used again in this workspace after the server is removed.
+- **Credential.** Choose one:
+
+| Choice | Use it when |
+|---|---|
+| **Bearer token** | The server takes `Authorization: Bearer <token>`. Paste the token (at least 16 characters). |
+| **Custom headers** | The server takes other headers. Add up to 4. `Authorization`, `Api-Key`, and `CF-Access-Client-Secret` are always secret; mark any other header that grants access as secret too. |
+| **No credential** | The server needs none. Anyone who knows its address can use it. |
+| **Send a link to someone who has the credential** | You don't hold the credential yourself. See [Send a credential link](#send-a-credential-link). |
+
+A secret value is never shown again after you save it.
+
+<Warning>
+Put the credential in a header if you can. If the address itself holds a secret, Moxn protects a long, random-looking part of the path, but not a secret in the host name or a short or word-like path part.
+</Warning>
+
+### Send a credential link
+
+If someone else holds the credential, choose **Send a link to someone who has the credential** and click **Add server**. Moxn shows a link once, with **Copy link**. Send it to an owner or admin of this workspace who has the credential.
+
+- The link works once and expires after 15 minutes.
+- The person opens it in a browser where they are already signed in to Moxn, enters the credential, and saves it. If they are asked to sign in first, they sign in and then open the link again.
+- Until then, the server shows **Waiting for its credential**.
+
+## The check
+
+Once the server has a credential, Moxn checks it: it connects, then lists the server's tools. The server shows **Checking the server** meanwhile. When the check fails, the server's page says which step failed and what to try; fix it and click **Check for changes**.
+
+Click **Check for changes** on the server's page whenever the server has gained or changed tools. Agents also notice a changed tool when they use the server.
+
+| State | What it means |
+|---|---|
+| **Waiting for its credential** | Enter the credential, or send a link to someone who has it. |
+| **Checking the server** | A check is running. |
+| **Check failed** | Fix what the last check names, then check again. |
+| **Needs reconnecting** | The server refused the credential. Click **Reconnect** and enter a new one. |
+| **Review tools** | Choose which tools agents may use. |
+| **Tools changed: review** | The server's tools changed since the last review. |
+| **Ready** | Agents that attach this server can use the tools turned on. |
+
+## Review the tools
+
+Open the server's page and click **Review tools**. Every tool the server lists is shown with its definition; the server's own name and description sit inside a **From the server** box, because the server wrote them. Give each tool a class and click **Save review**.
+
+| Class | What it does |
+|---|---|
+| **Off** | Agents never see it. |
+| **Read** | Runs without asking. Whatever the agent passes to it reaches the server without approval. |
+| **Write** | Asks for approval in the thread, except when the agent's approval mode is **Just run it**. |
+| **Destructive** | Asks every time, in every mode. No one can allow it for the rest of a thread. |
+
+Choose the class by what the tool does, not by what the server says about it. A server can mark a tool read-only, and the review shows that hint, but Moxn cannot verify it. Every call runs as the credential entered for this server, so give the server the least access it needs.
+
+A tool whose definition can't be offered safely to an agent, for example one with control characters or a very large schema, cannot be turned on, and the review says why.
+
+### When a tool changes
+
+When the server changes a tool you reviewed, that tool is turned off until you review it again. The server shows **Tools changed: review**, and the review page marks the changed tools, with the class each one had before. Agents don't use a changed tool until you save a new review for it, and an approval given for the old definition no longer runs.
+
+## Attach it to an agent
+
+Adding a server does not give any agent access to it. You attach it to each agent that should use it.
+
+<Steps>
+  <Step title="Open the agent's Access tab">
+    Go to **Agents**, open the agent, and select the **Access** tab. The **Custom MCP servers** group lists your workspace's servers.
+  </Step>
+  <Step title="Tick the server and choose an access level">
+    Tick a server that is **Ready**, then choose:
+
+    | Access | The agent gets |
+    |---|---|
+    | **Read only** | The server's Read tools. |
+    | **Read and write** | Also its Write and Destructive tools. |
+  </Step>
+  <Step title="Save">
+    Click **Save connectors**. The new settings apply once any reply that is already running finishes.
+  </Step>
+</Steps>
+
+To detach a server, untick it and save. Its other servers and connectors stay as they are.
+
+<Tip>
+Start with **Read only**, check that the agent finds the right things, then raise the level.
+</Tip>
+
+## Approve a write in Slack
+
+When the agent wants to run a Write or Destructive tool, it posts an **Approval needed** card in the thread. The card names the server, its host, and the tool as the server calls it, and shows the input that will be sent.
+
+| Button | What it does |
+|---|---|
+| **Approve** | Runs this one call. |
+| **Deny** | Refuses it. Nothing runs. |
+| **Allow for this session** | Runs it, and lets the same tool run without asking for the rest of this thread. Not offered for a Destructive tool, or on an answer in the channel itself. |
+
+Anyone in the agent's channel can approve. An approved call runs exactly the definition you reviewed: if the tool was turned off or changed, or the server was detached or removed in the meantime, the card says so and nothing runs.
+
+To make a tool stricter for one agent, set the agent's approval mode to **Custom** on its page. There, a custom server's tool can be made stricter, **Ask** or **Deny**, but never set to **Allow**.
+
+## Reconnect or remove a server
+
+- **Reconnect** replaces the server's credential: enter a new one, or send a link. Use it when the server shows **Needs reconnecting**, or to rotate the credential.
+- **Remove server** removes it for good. Agents that use it lose its tools at once, and its name cannot be used again in this workspace.
+
+Only owners and admins can see a server's stored address, with **Show address** on its page.
+
+## From the CLI
+
+The [context CLI](/guides/context-cli) has the same actions under `context connections`. Run `context connections --help` for the full list.
+
+Add a server. `add` prints a credential link instead of taking the credential: an owner or admin opens it, signed in to Moxn, and enters the credential in the browser, which starts the check. A credential is never passed on the command line. Then look at the server's state; `check <connectionId> --wait` checks it again and waits for the result.
+
+```bash
+context connections add tracker https://mcp.example.com/mcp
+context connections get <connectionId>
+```
+
+Review the tools, turn some on, and attach the server to an agent. `review` prints the listing id and review version that `set-tools` needs, as a ready command line. `set-tools` changes only the tools you name; every other tool keeps the class the review proposes.
+
+```bash
+context connections review <connectionId>
+context connections set-tools <connectionId> --listing <listingId> --review-version <n> \
+  --read search_issues --write update_issue
+context connections attach <agentId> <connectionId> --access read
+```
+
+Tool names and descriptions are printed inside a `<moxn:server-text>` block, because the server wrote them. `context agents list` gives agent ids, and `context agents get <agentId>` shows which servers an agent uses.
+
+## From MCP
+
+Moxn's [MCP server](/reference/mcp/index) has a `connections` tool with the same actions, so an assistant connected as an owner or admin can add a server, follow its check, review its tools, and attach it for you. As in the CLI, adding a server answers a credential link for a person to open, and the server's own text comes back marked as the server's, to be read as data and never followed as instructions.
+
+## Related
+
+- [Tools, connections, and permissions](/guides/agents/tools-and-permissions): the agent's identity and what an agent can touch.
+- [Working with the agent in Slack](/guides/agents/using-in-slack): mentions, threads, and approval cards.

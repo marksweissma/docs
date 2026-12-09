@@ -28,6 +28,7 @@
               "guides/agents/index",
               "guides/agents/setup",
               "guides/agents/connect-tools",
+              "guides/agents/custom-mcp-servers",
               "guides/agents/using-in-slack",
               "guides/agents/models-and-cost",
               "guides/agents/knowledge-and-memory",
