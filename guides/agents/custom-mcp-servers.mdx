@@ -14,7 +14,7 @@ This page walks through the whole path in the web app, then shows the same steps
     In Moxn, go to **Settings > Connections** and click **Add MCP server** in the **Custom MCP servers** section. Enter its address, a name, and its credential, or send a link to someone who has the credential.
   </Step>
   <Step title="Let Moxn check it">
-    Moxn connects to the server with the credential and lists its tools. This takes a few seconds, and up to about 3 minutes.
+    Moxn connects to the server with the credential and lists its tools. This usually takes a few seconds, and at most about 4 minutes.
   </Step>
   <Step title="Review its tools">
     Every tool starts off. You turn on the ones agents may use and give each a class: **Read**, **Write**, or **Destructive**.
@@ -41,7 +41,7 @@ Bot members get the same rights as people with the same role. An agent can never
 
 Go to **Settings > Connections**, find **Custom MCP servers**, and click **Add MCP server**.
 
-- **Server address.** The server's `https` address, reachable from the internet, for example `https://mcp.example.com/mcp`.
+- **Server address.** The server's `https` address, reachable from the internet, for example `https://mcp.example.com/mcp`. It must use port 443 or 8443 and can't contain a query string (`?…`) or a fragment (`#…`). See [What isn't supported](#what-isnt-supported).
 - **Name.** 2 to 24 characters: lowercase letters, digits, and hyphens. Agents see the server's tools as `<name>__<tool>`. The name cannot be changed, and it cannot be used again in this workspace after the server is removed.
 - **Credential.** Choose one:
 
@@ -110,7 +110,7 @@ Adding a server does not give any agent access to it. You attach it to each agen
     Go to **Agents**, open the agent, and select the **Access** tab. The **Custom MCP servers** group lists your workspace's servers.
   </Step>
   <Step title="Tick the server and choose an access level">
-    Tick a server that is **Ready**, then choose:
+    Tick a server that is **Ready**. It is attached as **Read only**; change it if the agent should also write:
 
     | Access | The agent gets |
     |---|---|
@@ -169,11 +169,33 @@ context connections set-tools <connectionId> --listing <listingId> --review-vers
 context connections attach <agentId> <connectionId> --access read
 ```
 
-Tool names and descriptions are printed inside a `<moxn:server-text>` block, because the server wrote them. `context agents list` gives agent ids, and `context agents get <agentId>` shows which servers an agent uses.
+Tool names and descriptions are printed inside a `<moxn:server-text>` block, because the server wrote them. `context agents list` gives agent ids, and `context agents get <agentId>` or `context connections attachments <agentId>` shows which servers an agent uses.
+
+The other commands:
+
+| Command | What it does |
+|---|---|
+| `context connections list` | Every connection in the workspace with its state: your servers, and GitHub, Linear, and Notion. |
+| `context connections add <name> <url> --no-credential` | Adds a server that needs no credential and starts its check. Add `--wait` to wait for the result. |
+| `context connections reconnect <connectionId>` | Prints a new credential link, to replace the server's credential. |
+| `context connections status <checkId>` | Shows how a check is going, and what to try next if it failed. |
+| `context connections tool <connectionId> <tool> --listing <listingId> --review-version <n>` | Shows one tool's full definition. |
+| `context connections detach <agentId> <connectionId>` | Detaches a server from an agent. Its other servers stay as they are. |
+| `context connections remove <connectionId>` | Removes the server for good, as **Remove server** does. `revoke` is the same command. |
 
 ## From MCP
 
 Moxn's [MCP server](/reference/mcp/index) has a `connections` tool with the same actions, so an assistant connected as an owner or admin can add a server, follow its check, review its tools, and attach it for you. As in the CLI, adding a server answers a credential link for a person to open, and the server's own text comes back marked as the server's, to be read as data and never followed as instructions.
+
+## What isn't supported
+
+These limits apply today.
+
+- **Public HTTPS only.** The server must be reachable from the public internet over `https`, on port 443 or 8443, with a certificate from a public certificate authority. Servers on a private network, `localhost`, or plain `http` can't be connected.
+- **Streamable HTTP only.** Servers that only speak the older HTTP+SSE transport are not supported.
+- **Header credentials only.** Moxn sends the credential you enter as request headers on every call. Servers that need you to sign in through an OAuth flow are not supported yet.
+- **No redirects.** If the server answers with a redirect, the check fails. Use the address it redirects to.
+- **At most 200 tools** per server, and **at most 20 custom servers** per workspace.
 
 ## Related
 

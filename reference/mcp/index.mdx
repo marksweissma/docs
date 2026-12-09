@@ -1,9 +1,9 @@
 ---
 title: MCP Tools
-description: Complete reference for all 13 Moxn MCP tools
+description: Reference for Moxn MCP tools
 ---
 
-Moxn exposes 13 tools over MCP. All tools are available in both stdio (local) and HTTP (remote) connection modes, with one exception: `upload_url` requires the stdio proxy for local file uploads.
+Moxn exposes these tools over MCP. All of them are available in both stdio (local) and HTTP (remote) connection modes, with one exception: `upload_url` requires the stdio proxy for local file uploads.
 
 ## Discovery & Reading
 
@@ -41,6 +41,12 @@ Moxn exposes 13 tools over MCP. All tools are available in both stdio (local) an
 |------|-------------|
 | [`members`](/reference/mcp/members) | Search workspace members by name or email |
 | [`upload_url`](/reference/mcp/upload-url) | Get a presigned URL for uploading files to storage |
+
+## Agents
+
+| Tool | Description |
+|------|-------------|
+| [`connections`](/reference/mcp/connections) | Manage custom MCP servers and attach them to agents; revoke or reconnect GitHub, Linear, and Notion connections |
 
 ## Typical Agent Workflow
 

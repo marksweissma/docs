@@ -52,11 +52,12 @@ For an oversized message, skip it and ask the sender to split the request or att
 
 ## Tool writes to review
 
-A write to GitHub, Linear, or Notion that went through an approval card and ended with an unknown outcome is flagged on that card in Slack ("Approved by @name, but the agent stopped while running it"). Check each one in the external tool before asking the agent to try again. See [Tools and permissions](/guides/agents/tools-and-permissions#reviewing-tool-writes).
+A write to GitHub, Linear, Notion, or a custom MCP server that went through an approval card and ended with an unknown outcome is flagged on that card in Slack ("Approved by @name, but the agent stopped while running it"). Check each one in the external tool before asking the agent to try again. See [Tools and permissions](/guides/agents/tools-and-permissions#reviewing-tool-writes).
 
 ## Routine maintenance
 
 - **Rotate the model key** with **Replace key** under **Model accounts** in **Settings > Connections**. Agents using that connection pick up the new key.
+- **Repair or rotate a tool connection** with **Reconnect** in **Settings > Connections**. A GitHub, Linear, or Notion connection shows **Reconnect** when it is broken; see [Fix a broken connection](/guides/agents/connect-tools#fix-a-broken-connection). A custom MCP server's **Reconnect**, on its page, replaces its credential; see [Reconnect or remove a server](/guides/agents/custom-mcp-servers#reconnect-or-remove-a-server).
 - **Repair Slack** with **Reconnect** on the Slack workspace page. **Disconnect** removes the stored credential and pauses every attached agent.
 - **Replace the Moxn identity credential** only if it is lost or compromised. See [Tools and permissions](/guides/agents/tools-and-permissions#moxn-identity-credential).
 - **Review the identity's permissions** from the agent page's Access section, which links to **Settings > Members**.

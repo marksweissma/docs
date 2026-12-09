@@ -304,9 +304,9 @@ context connections reconnect <connectionId>
 context connections revoke <connectionId>
 ```
 
-- **`list`** shows each connection's id and whether it is active or broken.
+- **`list`** shows each connection's id and whether it is active or broken. It also lists your workspace's [custom MCP servers](/guides/agents/custom-mcp-servers).
 - **`reconnect`** changes nothing by itself. It prints a link to **Settings > Connections** with that connection picked out. Open it signed in to Moxn, click **Reconnect**, and sign in to the tool with the same account. Signing in to GitHub, Linear, or Notion needs a browser, so it can't finish in the terminal.
-- **`revoke`** does what **Revoke** does in the web app: Moxn erases the stored grant and every agent using the connection loses that tool. This cannot be undone.
+- **`revoke`** (or its alias, `remove`) does what **Revoke** does in the web app: Moxn erases the stored grant and every agent using the connection loses that tool. This cannot be undone.
 
 Moxn's [MCP server](/reference/mcp/index) has the same actions in its `connections` tool (`reconnect` and `remove`), so an assistant connected as you can do this for you.
 
