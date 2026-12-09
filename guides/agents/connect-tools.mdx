@@ -1,6 +1,6 @@
 ---
 title: Connect GitHub, Linear, and Notion
-description: Connect your accounts, attach them to a Slack agent with the right access, and approve what the agent writes
+description: Connect your accounts, attach them to a Slack agent with the right access, and choose which writes need approval
 ---
 
 A Moxn agent can work in GitHub, Linear, and Notion as well as in your knowledge base. You connect each account to your Moxn workspace once, then attach it to the agents that should use it and choose how much they may do.
@@ -14,10 +14,13 @@ This page walks through the whole path for all three tools. It assumes you alrea
     In Moxn, go to **Settings > Connections** and use **Connect** in the **Tools** section. You sign in to the tool and approve the Moxn app there.
   </Step>
   <Step title="Attach it to an agent">
-    On the agent's page, open the **Access** tab. In **Connectors**, tick the connection, choose an access level, and save.
+    On the agent's page, open the **Access** tab. In **Connectors**, tick the connection, check its access level, and save.
+  </Step>
+  <Step title="Choose what needs approval">
+    In **Permissions**, on the same tab, choose how much the agent does without asking: **Just run it**, **Ask before writes**, or **Custom**. New agents start in **Just run it**.
   </Step>
   <Step title="Use it from Slack">
-    Mention the agent and ask. Reads run straight away. Writes post an **Approval needed** card in the thread, and someone in the channel approves it.
+    Mention the agent and ask. Reads run straight away. Writes run straight away in **Just run it**; in the other modes they post an **Approval needed** card in the thread, and someone in the channel approves it.
   </Step>
 </Steps>
 
@@ -33,7 +36,8 @@ The agent never acts as you. Everything it creates or changes in these tools is 
 
 ## Before you start
 
-- You need to be an owner, admin, or editor of the Moxn workspace to connect a tool or attach one to an agent. Viewers can see which tools are attached but cannot change them.
+- You need to be an owner, admin, or editor of the Moxn workspace to connect a tool or attach one to an agent. Editors see only an agent's **Connectors** section. Viewers and bot members can't connect or attach tools.
+- Only owners and admins can change an agent's **Permissions**.
 - A connection belongs to the workspace and can be shared by several agents. Each agent chooses its own access level, so one agent can be read-only on a tool while another can write.
 - An agent takes one connection of each kind: one GitHub, one Linear, and one Notion.
 
@@ -111,17 +115,17 @@ Connecting an account does not give any agent access to it. You attach it to eac
   <Step title="Open the agent's Access tab">
     Go to **Agents**, open the agent, and select the **Access** tab. The **Connectors** section lists every connection in your workspace.
   </Step>
-  <Step title="Tick the connection and choose an access level">
-    Tick **Attach** next to the connection. Then choose how much the agent may do:
+  <Step title="Tick the connection and check the access level">
+    Tick the connection. It is attached at the higher access level; choose **Read only** if the agent should only read:
 
     | Tool | **Read only** | Higher level |
     |---|---|---|
-    | GitHub | Read repositories, issues, pull requests, commits, and code. Clone repositories in the agent's workspace. | **Can open PRs**: also create and comment on issues, open and update pull requests, and push branches whose names start with `moxn/`. |
-    | Linear | Read teams, issues, projects, documents, and comments. | **Read and write**: also create and update issues, comments, projects, documents, and similar items. |
-    | Notion | Search and read pages, blocks, and databases. | **Read and write**: also add and edit page content and databases, and create pages. |
+    | GitHub | Read repositories, issues, pull requests, commits, and code. Clone repositories in the agent's workspace. | **Can open PRs**: also create and comment on issues; open, update, review, and merge pull requests; create branches and write or delete files; and push from the agent's workspace. Which branches it can push to depends on the [permissions mode](#choose-what-needs-approval). |
+    | Linear | Read teams, issues, projects, documents, and comments. | **Read and write**: also create and update issues, comments, projects, documents, labels, and similar items, and delete comments and attachments. |
+    | Notion | Search and read pages, blocks, comments, and databases. | **Read and write**: also create pages, add, edit, move, and delete page content, and create and update databases. |
   </Step>
   <Step title="Pick repositories (GitHub only)">
-    Under **Repositories**, tick each repository the agent may use. Choose at least one. The agent can reach only these, even if the GitHub App is installed on more.
+    When you tick a GitHub connection, every repository the installation can reach is ticked, up to 100. Under **Repositories**, untick the ones the agent should not use. Choose at least one. The agent can reach only the ticked ones, even if the GitHub App is installed on more.
   </Step>
   <Step title="Save">
     Click **Save connectors**. Moxn shows "Connectors saved." The new settings apply once any reply that is already running finishes.
@@ -136,6 +140,30 @@ Connecting an account does not give any agent access to it. You attach it to eac
 Start with **Read only**, check that the agent finds the right things, then raise the level. You can change it again at any time.
 </Tip>
 
+## Choose what needs approval
+
+The **Permissions** section of the agent's **Access** tab sets how much the agent does without asking. Owners and admins pick a mode and click **Save permissions**.
+
+| Mode | Writes to GitHub, Linear, and Notion | Git pushes from the agent's workspace |
+|---|---|---|
+| **Just run it** | Run without asking, including merges. | To any branch. |
+| **Ask before writes** | Post an approval card first. So do merges in your knowledge base and changes to an agent's settings. | Only to branches starting with `moxn/`, without asking. |
+| **Custom** | As in **Ask before writes**, unless you change a tool in **Tool approvals**. | Only to branches starting with `moxn/` while **Limit pushes to branches starting with moxn/** is on. |
+
+New agents start in **Just run it**. Agents set up before these modes existed are in **Ask before writes**.
+
+<Warning>
+In **Just run it**, anyone in the agent's channel can ask it to push to any branch, merge, and edit in your connected tools, and nothing asks first. To protect a branch such as `main`, turn on branch protection in GitHub. To review writes before they run, choose **Ask before writes**.
+</Warning>
+
+- **The access level still comes first.** A **Read only** attachment never writes or pushes, in any mode.
+- **A push and a GitHub write are different.** In **Ask before writes**, the agent can push only to `moxn/` branches. A file write or a new branch made through GitHub itself can name any branch, so it asks first, and the card names the branch.
+- **Custom** shows a **Tool approvals** table. Set a tool to **Allow**, **Ask**, or **Deny**, or leave it at its default. A custom MCP server's tools can only be made stricter. A tool's row applies to all of its actions except one with its own `tool:action` row. The table applies only in **Custom**; switching to another mode keeps your choices for when you come back.
+- **Internet access** (**No web**, **Read the web**, or **Full**) is set in the same section, in every mode. New agents start with **Full**.
+- A custom MCP server's **Destructive** tools ask every time, in every mode. See [Connect your own MCP server](/guides/agents/custom-mcp-servers).
+
+Tool choices apply from the agent's next reply. A stricter internet or push limit applies from the agent's next tool call; a looser one from its next conversation.
+
 ## Try it in Slack
 
 Mention the agent in its channel and ask for something in the tool. Reads run without approval:
@@ -146,7 +174,7 @@ Mention the agent in its channel and ask for something in the tool. Reads run wi
 @Moxn search Notion for the onboarding checklist and summarize it
 ```
 
-Writes need approval. Ask for one and the agent replies with an **Approval needed** card:
+Ask for a write. In **Ask before writes** or **Custom**, the agent replies with an **Approval needed** card. In **Just run it**, it makes the change straight away:
 
 ```text
 @Moxn create a Linear issue titled "Fix the retry policy" with a short description
@@ -156,25 +184,31 @@ Writes need approval. Ask for one and the agent replies with an **Approval neede
 
 ## Approve a write
 
-An approval card shows what the agent wants to run: the tool and action, the input (long inputs are shortened), who asked, and when the request expires.
+An approval card shows what the agent wants to run: the tool and action, the exact input that will be sent, whose request it came from, and when the card expires.
 
 <Frame>
   <img src="/images/agents/slack-approval-card.png" alt="An approval card in a Slack thread reading Approval needed: Linear: save_comment, with the exact input shown in a code block, who requested it, and the line Approved by a teammate and run. Names are blurred." />
 </Frame>
 
-While a card is waiting it has three buttons:
+While a card is waiting it has these buttons:
 
 | Button | What it does |
 |---|---|
 | **Approve** | Runs this one action. |
 | **Deny** | Refuses it. Nothing runs. |
-| **Allow for this session** | Runs it, and lets the same tool and action run without asking for the rest of this conversation. |
+| **Allow for this session** | Runs it, and lets the same tool and action run without asking for the rest of this thread. |
+
+**Allow for this session** is not on every card:
+
+- **Only in threads.** A card on an answer in the channel itself offers **Approve** and **Deny** only, because the channel conversation never ends. See [Working with the agent in Slack](/guides/agents/using-in-slack#asking-the-agent-something).
+- **Not for some custom MCP server calls.** A custom server's **Destructive** tool, or a call whose input had a part hidden as a secret, can only be approved once.
+- **Only Deny when the input can't be shown.** If the input is too long to show in full, or could not be read, the card offers **Deny** only. Deny it and ask the agent for smaller steps.
 
 After a decision the buttons are replaced by a line saying what happened, for example "Approved by @name and run" or "Denied by @name".
 
 - **Anyone in the channel can approve.** Any person in the agent's channel can decide, not only the person who asked. Bots cannot.
-- **Cards expire.** If nobody decides within about 30 minutes, the card reads "Expired: nobody decided in time" and nothing runs. Ask the agent again.
-- **Approving runs one action.** If the task has more steps, ask the agent in the same thread to continue.
+- **Cards expire.** If nobody decides within 30 minutes, the card reads "Expired: nobody decided in time" and nothing runs. Ask the agent again.
+- **The agent carries on by itself.** Once the cards are decided, the agent continues the task, and it is told about anything that was denied. After it has carried on past approvals six times in a row with no new message in the thread, it pauses until someone replies.
 
 ### Reviewing tool writes
 
@@ -182,13 +216,12 @@ Read the card before you approve. The input shown is what will be sent to the to
 
 | Card says | What it means |
 |---|---|
-| "Approved by @name, but the call failed" | The tool returned an error. The card shows the reason; check the tool before you ask again. |
+| "Approved by @name and run — the tool reported an error" | The call ran, and the tool answered with an error. The card shows it. |
+| "Approved by @name, but the call failed" | The call did not complete. The card shows the reason; check the tool before you ask again. |
 | "Approved by @name, but the agent stopped while running it" | The outcome is unknown. Check the result in the tool itself before asking the agent to try again, so you don't create a duplicate. |
 | "Not run" | The action did not run. The card says why. |
 
-### Change what needs approval
-
-By default, reads run on their own and writes ask. To change that per tool, use **Tool approvals** on the agent's **Access** tab. Each tool can be set to **Allow**, **Ask**, or **Deny**, and a change applies after you click **Save tool approvals**. See [Tools, connections, and permissions](/guides/agents/tools-and-permissions).
+To change which writes ask, see [Choose what needs approval](#choose-what-needs-approval).
 
 ## Who the writes are attributed to
 
@@ -265,12 +298,13 @@ To remove a connection for good, click **Revoke** and confirm. Every agent using
 
 These limits apply today and may change.
 
-- Agents can't merge pull requests, review pull requests, delete Linear comments or attachments, or comment in Notion. Every write they can make goes through the approval settings above.
-- Agents can push to GitHub only on branches whose names start with `moxn/`, and never to a repository you did not tick.
+- Agents can't create or fork GitHub repositories, and can't comment in Notion.
+- Agents never push to a repository you did not tick. Which branches they can push to depends on the [permissions mode](#choose-what-needs-approval).
 - Agents see only what you gave them: the ticked GitHub repositories and the Notion pages shared with **Moxn Agents**.
-- An agent has one GitHub, one Linear, and one Notion connection.
+- An agent has one GitHub, one Linear, and one Notion connection, and at most 100 repositories on its GitHub connection.
 
 ## Related
 
-- [Tools, connections, and permissions](/guides/agents/tools-and-permissions): the agent's identity, per-tool approvals, and what an agent can touch.
-- [Working with the agent in Slack](/guides/agents/using-in-slack): mentions, threads, `task`, and `fork`.
+- [Connect your own MCP server](/guides/agents/custom-mcp-servers): give an agent the tools of any MCP server you run or subscribe to.
+- [Tools, connections, and permissions](/guides/agents/tools-and-permissions): the agent's identity, permissions modes, and what an agent can touch.
+- [Working with the agent in Slack](/guides/agents/using-in-slack): mentions, threads, approval cards, `fork`, and `new`.
