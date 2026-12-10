@@ -1,0 +1,92 @@
+---
+title: Sign in to a server
+description: Connect a custom MCP server by signing in at its own sign-in page, instead of pasting a token
+---
+
+Some MCP servers don't hand out tokens to paste. Instead, you sign in to them with your account, the way you sign in to an app. This is MCP authorization, built on OAuth. For those servers, Moxn offers **Sign in** next to **Bearer token** and **Custom headers** when you add a server or enter its credential.
+
+The sign-in becomes the **workspace's** credential for that server, just like a pasted token:
+
+- One owner or admin signs in once.
+- Every agent the server is attached to uses that sign-in.
+- Moxn keeps it fresh, and removes it when the server is removed.
+
+<Note>
+Signing in is rolling out. If you don't see **Sign in**, use a bearer token or custom headers for now.
+</Note>
+
+## Sign in
+
+<Steps>
+  <Step title="Add the server">
+    In **Settings > Connections**, click **Add MCP server**. Enter its address and a name, choose **Sign in**, and click **Add server**. Moxn adds the server and opens its sign-in page in the same tab.
+
+    If the server already exists, open it, click **Reconnect**, and choose **Sign in again**.
+  </Step>
+  <Step title="Check where you will sign in">
+    Click **Sign in**. Moxn checks that the server offers a sign-in it can use, then names the site you're about to sign in at, for example "You are about to sign in at auth.example.com."
+  </Step>
+  <Step title="Continue and sign in">
+    Click **Continue to …**. Sign in on the server's page and approve Moxn's access. You come back to the server's page in Moxn, which says **Signed in. Moxn is checking the server.**
+  </Step>
+  <Step title="Review its tools">
+    As with any server, every tool starts off. Turn on the ones agents may use, then attach the server to an agent.
+  </Step>
+</Steps>
+
+The server's page then shows who signed in, when, and where, for example "Signed in by Ada Lovelace on Dec 10, 2026 at auth.example.com."
+
+### From the CLI or Moxn's MCP server
+
+Nothing new is typed there: a credential never travels through a tool call.
+
+- `context connections add <name> <url>`, or the `connections` tool's `create` with `credential: 'link'`, answers a link as before.
+- Whoever opens the link must be an owner or admin, signed in to Moxn. When the server offers sign-in, the link's page lets them sign in instead of entering a token.
+- `get` shows who signed in, when, and the sign-in site.
+
+## The sign-in site must be the server's own
+
+Moxn signs in only at a sign-in server on the **same site** as the MCP server. Same site means the same registrable domain, so `mcp.example.com` and `auth.example.com` count as one site. Every sign-in address must also be on the sign-in server's own host.
+
+This is a safety rule. Without it, a server could point Moxn at a different company's sign-in page, and the account you signed in with would then be used on that server. Moxn refuses such a server: the page says the server signs in at a different site.
+
+Moxn also refuses sign-in when:
+
+- the server signs in with an account Moxn already connects through its own GitHub, Linear, Notion or Slack app (use that connection instead);
+- the server's sign-in doesn't meet Moxn's security requirements;
+- the server's address has a key in its path.
+
+Before you leave Moxn, the page names the sign-in site. If the site changes between that check and **Continue**, Moxn stops and asks you to check again.
+
+## What Moxn stores
+
+For each signed-in server, Moxn stores:
+
+- the access key and, when the server gives one, the refresh key;
+- when the access key expires;
+- the server's sign-in addresses;
+- the client Moxn signed in as;
+- who signed in, when, and at which site.
+
+All of it is encrypted in your workspace. Your password never reaches Moxn: you type it on the server's own page.
+
+- **Agents get only the access key,** sent to the server as an `Authorization` header. The refresh key and the sign-in addresses never leave Moxn.
+- **Moxn renews the access key shortly before it expires,** at most once a minute. If the server stops accepting the sign-in, the server reads **Needs reconnecting**: click **Reconnect** and choose **Sign in again**.
+- **Removing the server** asks the sign-in server to end the sign-in, and deletes Moxn's copy either way.
+
+## Each workspace has its own client
+
+To a sign-in server, Moxn appears as a client. Each Moxn workspace is its own client, so what one workspace does can't end, slow down or interfere with another workspace's sign-in. This covers signing in, removing a server, and being rate-limited.
+
+Depending on what the sign-in server supports, Moxn presents a client description it hosts for your workspace, or registers a client for your workspace. Some servers allow neither. For those, the page says the server needs an app registered with it: use a bearer token or custom headers instead.
+
+## When sign-in isn't offered
+
+| The page says | What to do |
+|---|---|
+| This server does not offer sign-in | Use a bearer token or custom headers. |
+| It signs in at a different site | Use a bearer token or custom headers. |
+| It needs an app registered with it | Use a bearer token or custom headers. |
+| Moxn could not reach this server's sign-in | Try again in a few minutes. |
+| The sign-in changed since you checked it | Click **Sign in** again to check the new site. |
+| The sign-in expired | Start again from the link or the server's page. Nothing was saved. |
