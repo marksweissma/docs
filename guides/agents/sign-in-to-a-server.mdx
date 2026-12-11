@@ -44,7 +44,7 @@ Nothing new is typed there: a credential never travels through a tool call.
 
 Moxn signs in only at a sign-in server on the **same site** as the MCP server. Same site means the same registrable domain, so `mcp.example.com` and `auth.example.com` count as one site. Every sign-in address must also be on the sign-in server's own host.
 
-This is a safety rule. Without it, a server could point Moxn at a different company's sign-in page, and the account you signed in with would then be used on that server. Moxn refuses such a server: the page says the server signs in at a different site.
+This is a safety rule. Without it, a server could point Moxn at a different company's sign-in page, and the account you signed in with would then be used on that server. So Moxn never signs in at another site on its own. If you registered an app at that site yourself, you can still sign in with it: see [Register Moxn with a server yourself](#register-moxn-with-a-server-yourself).
 
 Moxn also refuses sign-in when:
 
@@ -61,7 +61,7 @@ For each signed-in server, Moxn stores:
 - the access key and, when the server gives one, the refresh key;
 - when the access key expires;
 - the server's sign-in addresses;
-- the client Moxn signed in as;
+- the client Moxn signed in as, including an app you registered yourself and its secret;
 - who signed in, when, and at which site.
 
 All of it is encrypted in your workspace. Your password never reaches Moxn: you type it on the server's own page.
@@ -74,15 +74,43 @@ All of it is encrypted in your workspace. Your password never reaches Moxn: you 
 
 To a sign-in server, Moxn appears as a client. Each Moxn workspace is its own client, so what one workspace does can't end, slow down or interfere with another workspace's sign-in. This covers signing in, removing a server, and being rate-limited.
 
-Depending on what the sign-in server supports, Moxn presents a client description it hosts for your workspace, or registers a client for your workspace. Some servers allow neither. For those, the page says the server needs an app registered with it: use a bearer token or custom headers instead.
+Depending on what the sign-in server supports, Moxn presents a client description it hosts for your workspace, or registers a client for your workspace. Some servers allow neither. For those, you register an app with the server yourself and enter it in Moxn.
+
+## Register Moxn with a server yourself
+
+Some servers only let you sign in through an app that someone registered in the server's own settings. For those, and for a server that signs in at a different site, clicking **Sign in** opens **Register Moxn with this server** instead of the sign-in step.
+
+<Steps>
+  <Step title="Register an app with the server">
+    In the server's own settings, register an app (it may be called an OAuth app, an integration or a client). When it asks for a callback or redirect address, copy the **Callback address** Moxn shows and paste it in.
+  </Step>
+  <Step title="Enter what the server gives you">
+    Back in Moxn, enter the **App ID**, and the **App secret** if the server gave you one. The form names the site you'll sign in at, for example "You'll sign in at auth.example.com."
+  </Step>
+  <Step title="Confirm a different site, if asked">
+    If the server signs in at a different site, the form asks you to confirm that you registered this app at that site yourself and trust it with access to this server. **Save and sign in** stays off until you tick it.
+  </Step>
+  <Step title="Save and sign in">
+    Click **Save and sign in**, then continue to the sign-in page as usual.
+  </Step>
+</Steps>
+
+The app belongs to that one server in your workspace. Moxn encrypts it and never shows the secret again. Moxn records who saved an app and when, but not the app itself.
+
+- **Moxn uses the app only at the sign-in site you saved it for.** If the server later points its sign-in anywhere else, even on its own site, Moxn stops before contacting the new address. The page says "This server now signs in somewhere else" and asks for the app you registered there.
+- **To replace the app,** open the server, click **Sign in**, and click **Change the app**. For a server that signs in at a different site, you confirm the site again.
+- **Reconnect keeps the app.** Signing in again uses the same app.
+- **Removing the server** deletes the app along with the sign-in.
+
+Entering an app is done on the web, by an owner or admin. Moxn's MCP server and the CLI don't take an app: a link they answer opens the same form.
 
 ## When sign-in isn't offered
 
 | The page says | What to do |
 |---|---|
 | This server does not offer sign-in | Use a bearer token or custom headers. |
-| It signs in at a different site | Use a bearer token or custom headers. |
-| It needs an app registered with it | Use a bearer token or custom headers. |
+| Register Moxn with this server | [Register an app with the server](#register-moxn-with-a-server-yourself), or use a bearer token or custom headers. |
+| This server now signs in somewhere else | Enter the app you registered at the new site, or use a bearer token or custom headers. |
 | Moxn could not reach this server's sign-in | Try again in a few minutes. |
 | The sign-in changed since you checked it | Click **Sign in** again to check the new site. |
 | The sign-in expired | Start again from the link or the server's page. Nothing was saved. |
