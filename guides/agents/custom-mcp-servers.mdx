@@ -41,6 +41,18 @@ Bot members get the same rights as people with the same role. An agent can never
 
 Go to **Settings > Connections**, find **Custom MCP servers**, and click **Add MCP server**.
 
+### A known server
+
+The dialog starts with a list of servers Moxn knows: **Sentry**, **Cloudflare**, and **Stripe**. Pick one and Moxn fills in its address and suggests a name; you still choose its credential (usually **Sign in**, see [Sign in to a server](/guides/agents/sign-in-to-a-server)) and you still review its tools, where Moxn suggests a class for each tool it knows ([Suggested classes](#suggested-classes)).
+
+**GitHub**, **Linear**, and **Notion** are in the same list. They connect through Moxn's own apps, so picking one starts their usual connect flow instead.
+
+The suggested name is the vendor's (`stripe`). Those names are kept for the known servers: a server you add by address can't be named `sentry`, `cloudflare`, or `stripe`. Adding the same known server again suggests `stripe-2`.
+
+### Any other server
+
+Choose **Other server** and fill in:
+
 - **Server address.** The server's `https` address, reachable from the internet, for example `https://mcp.example.com/mcp`. It must use port 443 or 8443 and can't contain a query string (`?…`) or a fragment (`#…`). See [What isn't supported](#what-isnt-supported).
 - **Name.** 2 to 24 characters: lowercase letters, digits, and hyphens. Agents see the server's tools as `<name>__<tool>`. The name cannot be changed, and it cannot be used again in this workspace after the server is removed.
 - **Credential.** Choose one:
@@ -96,6 +108,14 @@ Open the server's page and click **Review tools**. Every tool the server lists i
 Choose the class by what the tool does, not by what the server says about it. A server can mark a tool read-only, and the review shows that hint, but Moxn cannot verify it. Every call runs as the credential entered for this server, so give the server the least access it needs.
 
 A tool whose definition can't be offered safely to an agent, for example one with control characters or a very large schema, cannot be turned on, and the review says why.
+
+### Suggested classes
+
+For a server added from the list of known servers, the first review starts with Moxn's suggestion for each tool it knows, marked **Suggested by Moxn**. The suggestions come from the vendor's own tool list and lean careful: a tool that moves money, deletes, or is hard to undo is suggested **Destructive** (for Stripe, `send_money`, `transfer_money`, `convert_currency` and `stripe_api_write`), and a tool that changes anything is at least **Write**.
+
+- Nothing is turned on until you click **Save review**. Change any suggestion first.
+- A tool Moxn doesn't know starts **Off**.
+- Suggestions apply only to tools that have never had a class on this server. When a tool changes later, it starts **Off** again like any other.
 
 ### When a tool changes
 
@@ -176,6 +196,9 @@ The other commands:
 | Command | What it does |
 |---|---|
 | `context connections list` | Every connection in the workspace with its state: your servers, and GitHub, Linear, and Notion. |
+| `context connections presets` | The known servers, with how each signs in and the name it would be added as. |
+| `context connections add --preset <id> [name]` | Adds a known server, for example `--preset sentry`, and prints a credential link, where the person can sign in. |
+| `context connections set-tools <connectionId> --listing <listingId> --review-version <n> --suggested` | For a known server, saves Moxn's suggested class for every tool it suggests one for, except the tools you name in the same command. Without `--suggested`, only the tools you name change. |
 | `context connections add <name> <url> --no-credential` | Adds a server that needs no credential and starts its check. Add `--wait` to wait for the result. |
 | `context connections reconnect <connectionId>` | Prints a new credential link, to replace the server's credential. |
 | `context connections status <checkId>` | Shows how a check is going, and what to try next if it failed. |
@@ -193,7 +216,7 @@ These limits apply today.
 
 - **Public HTTPS only.** The server must be reachable from the public internet over `https`, on port 443 or 8443, with a certificate from a public certificate authority. Servers on a private network, `localhost`, or plain `http` can't be connected.
 - **Streamable HTTP only.** Servers that only speak the older HTTP+SSE transport are not supported.
-- **Header credentials only.** Moxn sends the credential you enter as request headers on every call. Servers that need you to sign in through an OAuth flow are not supported yet.
+- **Header credentials or sign-in.** Moxn sends a credential you enter as request headers on every call. A server that uses MCP authorization can be signed in to instead: see [Sign in to a server](/guides/agents/sign-in-to-a-server).
 - **No redirects.** If the server answers with a redirect, the check fails. Use the address it redirects to.
 - **At most 200 tools** per server, and **at most 20 custom servers** per workspace.
 
