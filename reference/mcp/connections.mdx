@@ -11,7 +11,7 @@ A credential is never passed through this tool. Adding or reconnecting a server 
 
 | Action | Custom MCP servers | GitHub, Linear, Notion |
 |---|---|---|
-| `list`, `get` | Owners, admins, editors | Owners, admins, editors |
+| `list`, `get`, `presets` | Owners, admins, editors | Owners, admins, editors |
 | `attachments`, `attach`, `detach` | Owners, admins, editors | — |
 | `create`, `check`, `check_status`, `review`, `review_tool`, `set_tools` | Owners and admins | — |
 | `reconnect`, `remove` | Owners and admins | Owners, admins, and editors who are people |
@@ -22,16 +22,18 @@ Bot members get the same rights as people with the same role, except for GitHub,
 
 | Parameter | Type | Used by | Description |
 |-----------|------|---------|-------------|
-| `action` | string | All | `list`, `get`, `create`, `reconnect`, `check`, `check_status`, `remove`, `review`, `review_tool`, `set_tools`, `attachments`, `attach`, or `detach` |
+| `action` | string | All | `list`, `get`, `presets`, `create`, `reconnect`, `check`, `check_status`, `remove`, `review`, `review_tool`, `set_tools`, `attachments`, `attach`, or `detach` |
 | `connectionId` | string | Every action except `list`, `check_status`, `attachments` | The connection's id, from `list` |
 | `name` | string | `create` | The server's short name, 2 to 24 characters: lowercase letters, digits, and hyphens. Agents see its tools as `<name>__<tool>` |
-| `url` | string | `create` | The server's `https` address |
+| `url` | string | `create` | The server's `https` address. Leave it out when you send `preset` |
+| `preset` | string | `create` | A known server's id from `presets` (`sentry`, `cloudflare`, `stripe`), instead of `url`. `name` is then optional: Moxn picks the vendor's name, or the next free one |
 | `credential` | `"link"` or `"none"` | `create`, `reconnect` of a custom server | `link` answers a credential link; `none` connects without a credential and starts a check |
 | `checkId` | string | `check_status` | The check id from `create`, `reconnect`, or `check` |
 | `tool` | string | `review_tool` | A tool name, from `review` |
 | `listingId` | string | `review_tool`, `set_tools` | From `review` |
 | `reviewVersion` | integer | `review_tool`, `set_tools` | From `review` |
 | `tools` | object | `set_tools` | Tool name → `off`, `read`, `write`, or `destructive`. Only the tools named change |
+| `acceptSuggested` | `true` | `set_tools` of a known server | Also saves Moxn's suggested class for every tool `review` shows a `suggested` class for, except the tools named in `tools`. Refused for a server not added from `presets` |
 | `agentId` | string | `attachments`, `attach`, `detach` | The agent's id, from the `agents` tool |
 | `access` | `"read"` or `"write"` | `attach` | `read` (**Read only**, the default) or `write` (**Read and write**) |
 
