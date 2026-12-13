@@ -209,7 +209,7 @@ context connections attach <agentId> <connectionId> --access read
 
 Tool names and descriptions are printed inside a `<moxn:server-text>` block, because the server wrote them. `context agents list` gives agent ids, and `context agents get <agentId>` or `context connections attachments <agentId>` shows which servers an agent uses.
 
-`review` shows 200 tools at a time. For a server with more, it says which page you're on and prints the command for the next one, `context connections review <connectionId> --page 2`. Tools are numbered across pages, and one `set-tools` can name tools from any page.
+`review` shows up to 200 tools at a time (fewer when their descriptions are long). For a server with more, it says which page you're on and prints the command for the next one, `context connections review <connectionId> --page 2`. Tools are numbered across pages, and one `set-tools` can name tools from any page.
 
 The other commands:
 

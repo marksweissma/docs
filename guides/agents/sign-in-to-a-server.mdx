@@ -34,7 +34,7 @@ The server's page then shows who signed in, when, and where, for example "Signed
 
 ### When the server asks for more permissions than Moxn sends
 
-When you sign in, Moxn asks for the permissions the server lists. A few servers list so many that the request would be too long to send safely: more than 128 permissions, or more than 4,096 characters. Moxn then signs in without naming any permissions, and the server grants its default access. Before you leave, the page says so: "You are about to sign in at auth.example.com with the server's default access." The server's page keeps saying it afterwards, for example "Signed in by Ada Lovelace on Dec 10, 2026 at auth.example.com with the server's default access." What the default includes is up to the server: check it on the server's consent page.
+When you sign in, Moxn asks for the permissions the server lists. A few servers list so many that the request would be too long to send safely: more than 128 permissions, or more than 4,096 characters. Moxn then signs in without naming any permissions, and the server grants its default access. Before you leave, the page says so: "You are about to sign in at auth.example.com with the server's default access." The server's page keeps saying it afterwards, for example "Signed in by Ada Lovelace on Dec 10, 2026 at auth.example.com with the server's default access." What the default includes is up to the server: check it on the server's consent page. Some servers also don't let a sign-in like this renew itself, so if the server shows as needing sign-in again later, sign in again.
 
 ### From the CLI or Moxn's MCP server
 
