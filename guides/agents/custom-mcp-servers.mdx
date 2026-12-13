@@ -107,7 +107,25 @@ Open the server's page and click **Review tools**. Every tool the server lists i
 
 Choose the class by what the tool does, not by what the server says about it. A server can mark a tool read-only, and the review shows that hint, but Moxn cannot verify it. Every call runs as the credential entered for this server, so give the server the least access it needs.
 
-A tool whose definition can't be offered safely to an agent, for example one with control characters or a very large schema, cannot be turned on, and the review says why.
+### What the agent receives
+
+Moxn passes each tool to the agent the way the server defines it, and the review shows exactly what the agent gets.
+
+- **Descriptions are passed whole, up to 16 KB.** A longer description is cut at 16 KB, and the review marks where it was cut.
+- **Input schemas are passed as the server lists them, up to 16 KB.** A larger schema isn't sent to the agent: the agent still calls the tool, the server still checks the arguments, and the agent is told the schema was left out. The review marks these tools **Schema not sent**.
+- **Output schemas aren't sent to the agent.**
+- **Tools are found by tool search.** A custom server's tools aren't all loaded into the agent's context at the start of a conversation. The agent searches for the tools it needs, and the review shows the line it sees in a search result, marked **Shown in tool search**. Attaching a server with many tools costs little until the agent uses them.
+
+### Tools that can't be turned on
+
+A tool is marked unsupported, and can't be turned on, only when its definition fails one of these safety checks. The review says which.
+
+- Any part of its definition is nested more than 64 levels deep, holds more than 50,000 values, or is larger than 64 KB.
+- It contains invisible or control characters. Tabs, line breaks, ordinary emoji, and the joiners some languages use inside words are fine.
+- It contains this server's credential.
+- Its input schema refers to another document (a `$ref` that doesn't start with `#`), refers back to itself in a loop, or grows past 256 KB when every reference in it is expanded.
+- Its name is empty, longer than 128 characters, or uses characters other than printable ASCII, or the server lists two tools with the same name.
+- It declares a request header that can't be sent.
 
 ### Suggested classes
 
@@ -218,7 +236,7 @@ These limits apply today.
 - **Streamable HTTP only.** Servers that only speak the older HTTP+SSE transport are not supported.
 - **Header credentials or sign-in.** Moxn sends a credential you enter as request headers on every call. A server that uses MCP authorization can be signed in to instead: see [Sign in to a server](/guides/agents/sign-in-to-a-server).
 - **No redirects.** If the server answers with a redirect, the check fails. Use the address it redirects to.
-- **At most 200 tools** per server, and **at most 20 custom servers** per workspace.
+- **At most 200 tools** per server, with the whole tool list at most 1 MB, and **at most 20 custom servers** per workspace.
 
 ## Related
 
