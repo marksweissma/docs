@@ -209,6 +209,8 @@ context connections attach <agentId> <connectionId> --access read
 
 Tool names and descriptions are printed inside a `<moxn:server-text>` block, because the server wrote them. `context agents list` gives agent ids, and `context agents get <agentId>` or `context connections attachments <agentId>` shows which servers an agent uses.
 
+`review` shows up to 200 tools at a time (fewer when their descriptions are long). For a server with more, it says which page you're on and prints the command for the next one, `context connections review <connectionId> --page 2`. Tools are numbered across pages, and one `set-tools` can name tools from any page.
+
 The other commands:
 
 | Command | What it does |
@@ -236,7 +238,7 @@ These limits apply today.
 - **Streamable HTTP only.** Servers that only speak the older HTTP+SSE transport are not supported.
 - **Header credentials or sign-in.** Moxn sends a credential you enter as request headers on every call. A server that uses MCP authorization can be signed in to instead: see [Sign in to a server](/guides/agents/sign-in-to-a-server).
 - **No redirects.** If the server answers with a redirect, the check fails. Use the address it redirects to.
-- **At most 200 tools** per server, with the whole tool list at most 1 MB, and **at most 20 custom servers** per workspace.
+- **At most 1,000 tools** per server, with the whole tool list at most 4 MB, and **at most 20 custom servers** per workspace.
 
 ## Related
 
