@@ -54,7 +54,7 @@ The suggested name is the vendor's (`stripe`). Those names are kept for the know
 Choose **Other server** and fill in:
 
 - **Server address.** The server's `https` address, reachable from the internet, for example `https://mcp.example.com/mcp`. It must use port 443 or 8443 and can't contain a query string (`?…`) or a fragment (`#…`). See [What isn't supported](#what-isnt-supported).
-- **Name.** 2 to 24 characters: lowercase letters, digits, and hyphens. Agents see the server's tools as `<name>__<tool>`. The name cannot be changed, and it cannot be used again in this workspace after the server is removed.
+- **Name.** 2 to 24 characters: lowercase letters, digits, and hyphens. Agents see the server's tools as `<name>__<tool>`. The name cannot be changed. After the server is removed, a new server can use the name again.
 - **Credential.** Choose one:
 
 | Choice | Use it when |
@@ -183,7 +183,7 @@ To make a tool stricter for one agent, set the agent's approval mode to **Custom
 ## Reconnect or remove a server
 
 - **Reconnect** replaces the server's credential: enter a new one, or send a link. Use it when the server shows **Needs reconnecting**, or to rotate the credential.
-- **Remove server** removes it for good. Agents that use it lose its tools at once, and its name cannot be used again in this workspace.
+- **Remove server** removes it for good. Agents that use it lose its tools at once, and it is detached from them. A server added later with the same name starts with no access: attach it to agents and review its tools again. Nothing carries over from the old server, including the agents' tool rules, anything allowed for a thread, or approvals still waiting.
 
 Only owners and admins can see a server's stored address, with **Show address** on its page.
 
